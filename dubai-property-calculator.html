@@ -14,7 +14,7 @@
 <title>Dubai Property Calculator — Buying Costs, Yield, Mortgage, Affordability & Buy vs Rent (2026)</title>
 <meta name="description" content="Free 5-in-1 Dubai property calculator. Work out total buying costs (DLD fees, agency, trustee), rental yield with cash-on-cash return, mortgage payments, affordability (UAE DBR rule), and buy vs rent comparison.">
 <meta property="og:title" content="Dubai Property Calculator — 5-in-1 Free Tool (2026)">
-<meta property="og:description" content="Calculate Dubai buying costs, rental yield (cash-on-cash, bank stress test), mortgage, affordability and buy vs rent — all in one free tool.">
+<meta property="og:description" content="Calculate Dubai buying costs, rental yield (cash-on-cash, rent cover), mortgage, affordability and buy vs rent — all in one free tool.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://dubairealestatedirectory.com/dubai-property-calculator">
 <meta property="og:image" content="https://dubairealestatedirectory.com/og-image.png">
@@ -304,7 +304,7 @@ footer{border-top:1px solid var(--line);padding:28px 0;font-size:.76rem;color:va
             <button class="toggle-btn active" id="btn-y-cash" onclick="setYieldFinance('cash')">Cash</button>
             <button class="toggle-btn" id="btn-y-mortgage" onclick="setYieldFinance('mortgage')">Mortgaged</button>
           </div>
-          <div style="font-size:.75rem;color:var(--muted);margin-top:5px">Mortgaged shows cash-on-cash return and bank stress test.</div>
+          <div style="font-size:.75rem;color:var(--muted);margin-top:5px">Mortgaged shows cash-on-cash return and a rent cover check.</div>
         </div>
 
         <div id="y-mortgage-inputs" style="display:none">
@@ -625,7 +625,7 @@ function calcCost(){
 
   // Agency commission
   const agencyPct = 0.02;
-  const agency = price * agencyPct;
+  const agency = price * agencyPct * 1.05; // 2% commission + 5% VAT
 
   // Trustee fee
   const trustee = price < 500000 ? 4000 : 5250;
@@ -656,7 +656,7 @@ function calcCost(){
         ${costState.finance==='mortgage'?`<div class="breakdown-row"><span class="bk-label">Your deposit (${Math.round(depositPct*100)}%)</span><span class="bk-val">AED ${fmtRaw(depositAmt)}</span></div>`:''}
         ${costState.finance==='cash'?`<div class="breakdown-row"><span class="bk-label">Purchase price</span><span class="bk-val">AED ${fmtRaw(price)}</span></div>`:''}
         <div class="breakdown-row"><span class="bk-label">DLD transfer fee (4%)</span><span class="bk-val">AED ${fmtRaw(dld)}</span></div>
-        <div class="breakdown-row"><span class="bk-label">Agency commission (2%)</span><span class="bk-val">AED ${fmtRaw(agency)}</span></div>
+        <div class="breakdown-row"><span class="bk-label">Agency commission (2% + 5% VAT)</span><span class="bk-val">AED ${fmtRaw(agency)}</span></div>
         <div class="breakdown-row"><span class="bk-label">Trustee office fee</span><span class="bk-val">AED ${fmtRaw(trustee)}</span></div>
         ${costState.finance==='mortgage'?`<div class="breakdown-row"><span class="bk-label">Mortgage registration (0.25% + 290)</span><span class="bk-val">AED ${fmtRaw(mortgReg)}</span></div>`:''}
         <div class="breakdown-row total"><span class="bk-label">Transaction fees subtotal</span><span class="bk-val">AED ${fmtRaw(totalFees)}</span></div>
@@ -734,12 +734,12 @@ function calcYield(){
         <div class="result-sub">Leveraged return on your cash invested (deposit + fees of AED ${fmtRaw(cashIn)})</div>
       </div>
       <div class="result-card">
-        <div class="result-label">Bank stress test</div>
+        <div class="result-label">Rent cover check</div>
         <div class="result-value" style="font-size:1.1rem;margin-bottom:6px">
-          <span class="${stressPass?'stress-pass':'stress-fail'}">${stressPass?'✓ PASS':'✗ FAIL'}</span>
+          <span class="${stressPass?'stress-pass':'stress-fail'}">${stressPass?'✓ Comfortable':'✗ Tight'}</span>
           <span style="font-size:.85rem;color:var(--muted);margin-left:8px">Rent covers ${stressPct}% of mortgage</span>
         </div>
-        <div class="result-sub">UAE banks require rent ≥ 120% of mortgage payment for investment mortgages. ${stressPass?`Your rent covers ${stressPct}% — above the threshold.`:`Your rent only covers ${stressPct}% of the ${fmt(monthlyMortgage)}/mo payment. Banks may require a larger deposit or lower loan amount.`}</div>
+        <div class="result-sub">Many lenders look at how well rent covers the mortgage payment. 120% cover is a common rule of thumb, not a Central Bank requirement. ${stressPass?`Your rent covers ${stressPct}% — above the threshold.`:`Your rent only covers ${stressPct}% of the ${fmt(monthlyMortgage)}/mo payment. Banks may require a larger deposit or lower loan amount.`}</div>
         <div class="breakdown" style="margin-top:10px">
           <div class="breakdown-row"><span class="bk-label">Monthly rent</span><span class="bk-val">AED ${fmtRaw(rent)}</span></div>
           <div class="breakdown-row"><span class="bk-label">Monthly mortgage</span><span class="bk-val">AED ${fmtRaw(monthlyMortgage)}</span></div>
@@ -802,7 +802,7 @@ function updateLTVLimits(){
   const ltvNote = isNonUAE
     ? (price>5000000 ? 'Max loan: 65% (properties > AED 5M). Min deposit: 35%.' : 'Max loan: 75% (properties ≤ AED 5M). Min deposit: 25%.')
     : (price>5000000 ? 'Max loan: 70% (UAE nationals, > AED 5M). Min deposit: 30%.' : 'Max loan: 80% (UAE nationals, ≤ AED 5M). Min deposit: 20%.');
-  document.getElementById('m-ltv-note').textContent = ltvNote;
+  document.getElementById('m-ltv-note').textContent = ltvNote + ' Typical limits only: banks differ, so confirm with your lender.';
 }
 
 function syncDeposit(){
@@ -1061,6 +1061,33 @@ updateLTVLimits();
 calcMortgage();
 calcAfford();
 calcBuyRent();
-</script>
+// ─── TRACKING + DEEP LINKS ────────────────────────────────────
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var src = (qs.get('src') || (document.referrer ? new URL(document.referrer).hostname : 'direct')).slice(0,60);
+  var tabs = ['cost','yield','mortgage','afford','buyrent'];
+  var want = qs.get('tab');
+  if(want && tabs.indexOf(want) > -1){
+    var i = tabs.indexOf(want);
+    switchTab(want, document.querySelectorAll('.tab')[i]);
+  }
+  function ev(n,p){ try{ gtag('event', n, p); }catch(e){} }
+  ev('calculator_view', {src: src, tab: want || 'cost'});
+  var started = {}, used = {}, timers = {};
+  function activeTab(){ var p=document.querySelector('.tab-panel.active'); return p ? p.id.replace('panel-','') : 'cost'; }
+  document.addEventListener('input', function(e){
+    if(!e.target.closest || !e.target.closest('.tab-panel')) return;
+    var t = activeTab();
+    if(!started[t]){ started[t] = true; ev('calculator_start', {tab: t, src: src}); }
+    clearTimeout(timers[t]);
+    timers[t] = setTimeout(function(){
+      if(!used[t]){ used[t] = true; ev('calculator_use', {tab: t, src: src}); }
+    }, 1500);
+  });
+  document.addEventListener('click', function(e){
+    var a = e.target.closest && e.target.closest('.agency-cta-btn');
+    if(a) ev('calculator_agency_click', {tab: activeTab(), src: src});
+  });
+})();</script>
 </body>
 </html>
